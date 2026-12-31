@@ -1,0 +1,92 @@
+
+
+\<!DOCTYPE html>
+
+\<html lang="en">
+\<head>
+\<meta charset="UTF-8">
+\<meta name="viewport" content="width=device-width, initial-scale=1.0">
+\<title>OSHADA GAMING | GTA\</title>
+\<style>
+\*{box-sizing\:border-box;margin:0;padding:0}
+body{background:#080b0d;color\:white;font-family\:Arial,sans-serif}
+header,footer{background:#101a20;text-align\:center;padding:25px}
+header h1{color\:cyan;letter-spacing:4px;text-shadow:0 0 12px cyan}
+nav{background:#172329;padding:16px;text-align\:center}
+nav a{color\:white;text-decoration\:none;margin:12px;font-weight\:bold}
+nav a\:hover{color\:cyan}
+.hero{text-align\:center;padding:45px 10px;background\:linear-gradient(135deg,#111c29,#252047,#07191e)}
+.hero h2{font-size:42px;color\:cyan}
+.hero p{margin:15px;color:#ddd}
+.container{max-width:900px;margin\:auto;padding:20px}
+.card{background:#151f24;border:1px solid cyan;border-radius:15px;padding:22px;margin:20px 0}
+.card h2{color\:cyan;margin-bottom:15px}
+button{background\:cyan;color:#001014;border:0;border-radius:8px;padding:12px 20px;font-weight\:bold;cursor\:pointer;margin:5px}
+button\:hover{background\:white}
+\#gameArea{text-align\:center}
+\#gameCanvas{display\:block;width:100%;max-width:360px;height\:auto;margin:15px auto;border:3px solid cyan;border-radius:10px;background:#222}
+\#score{font-size:22px;color\:cyan;font-weight\:bold}
+.controls{display\:flex;justify-content\:center;gap:25px;margin:12px}
+.controls button{font-size:25px;width:90px;height:55px;touch-action\:none}
+.hint{color:#bbb;font-size:14px;line-height:1.6}
+.cj-photo{display\:block;width:100%;max-width:350px;margin:15px auto;border-radius:12px;border:2px solid cyan}
+footer{color:#aaa;margin-top:25px}
+\</style>
+\</head>
+\<body>
+
+\<header>
+\<h1>OSHADA GAMING\</h1>
+\<p>THE ULTIMATE GAMING WORLD\</p>
+\</header>
+
+\<nav>
+\<a href="#home">HOME\</a>
+\<a href="#cj">GTA\</a>
+\<a href="#gameArea">PLAY GAME\</a>
+\</nav>
+
+\<section class="hero" id="home">
+\<h2>GTA GAMING WORLD\</h2>
+\<p>WELCOME TO THE WORLD OF GTA\</p>
+\<p>EXPLORE • DRIVE • RACE\</p>
+\<a href="#gameArea">\<button>PLAY NOW\</button>\</a>
+\</section>
+
+\<div class="container">
+
+\<section class="card" id="cj">
+\<h2>GTA - GAME WORLD\</h2>
+\<img src="cj.jpg" alt="GTA character" class="cj-photo">
+\<p>Welcome to the GTA gaming world!\</p>
+\</section>
+
+\<section class="card" id="gameArea">
+\<h2>🏁 GTA CAR RACING\</h2>
+\<p id="score">Score: 0\</p>
+\<canvas id="gameCanvas" width="360" height="560">\</canvas>
+\<button onclick="startGame()">START / RESTART\</button>
+\<div class="controls">
+\<button id="leftBtn">⬅️\</button>
+\<button id="rightBtn">➡️\</button>
+\</div>
+\<p class="hint">
+Use LEFT and RIGHT arrow keys or A and D.\<br>
+Avoid other cars and get the highest score!
+\</p>
+\<p id="message">Press START to play.\</p>
+\</section>
+
+\<section class="card">
+\<h2>ABOUT OSHADA GAMING\</h2>
+\<p>This website includes a fan-made GTA-themed racing mini game.\</p>
+\<p>Explore, race and enjoy gaming!\</p>
+\</section>
+
+\</div>
+
+\<footer> \<h2>OSHADA GAMING\</h2> \<p>GTA FAN WEBSITE\</p> \<p>Not affiliated with Rockstar Games.\</p> \</footer>
+
+\<script> const canvas=document.getElementById("gameCanvas"); const ctx=canvas.getContext("2d"); const scoreText=document.getElementById("score"); const message=document.getElementById("message"); let player={x:157,y:465,w:46,h:76}; let enemies=[],score=0,speed=230,spawnTimer=0,running=false,lastTime=0; let keys={left\:false,right\:false},animationId=null;  function drawCar(x,y,color){ ctx.fillStyle=color;ctx.fillRect(x+5,y+8,36,60); ctx.fillStyle="#111"; ctx.fillRect(x,y+17,7,18);ctx.fillRect(x+39,y+17,7,18); ctx.fillRect(x,y+48,7,18);ctx.fillRect(x+39,y+48,7,18); ctx.fillStyle="#9eeeff";ctx.fillRect(x+11,y+14,24,13); ctx.fillStyle="#222";ctx.fillRect(x+11,y+43,24,16); ctx.fillStyle="#fff4a0";ctx.fillRect(x+9,y+5,9,5);ctx.fillRect(x+28,y+5,9,5); }  function drawRoad(){ ctx.fillStyle="#176b32";ctx.fillRect(0,0,360,560); ctx.fillStyle="#333";ctx.fillRect(35,0,290,560); ctx.fillStyle="#eee";ctx.fillRect(35,0,5,560);ctx.fillRect(320,0,5,560); ctx.fillStyle="#f5e86b"; for(let y=-40;y<600;y+=100)ctx.fillRect(177,y+(score\*2)%100,6,48); }  function draw(){ drawRoad(); enemies.forEach(car=>drawCar(car.x,car.y,car.color)); drawCar(player.x,player.y,"#08d9ff"); if(!running&&score===0){ ctx.fillStyle="rgba(0,0,0,.55)";ctx.fillRect(40,225,280,90); ctx.fillStyle="white";ctx.font="bold 23px Arial";ctx.textAlign="center"; ctx.fillText("GTA RACING",180,260);ctx.font="16px Arial";ctx.fillText("PRESS START",180,290); } }  function startGame(){ if(animationId)cancelAnimationFrame(animationId); player.x=157;enemies=[];score=0;speed=230;spawnTimer=0; running=true;lastTime=0;scoreText.textContent="Score: 0"; message.textContent="Good luck!"; animationId=requestAnimationFrame(gameLoop); }  function gameOver(){ running=false;message.textContent="GAME OVER! Final score: "+score; draw();ctx.fillStyle="rgba(0,0,0,.75)";ctx.fillRect(35,220,290,110); ctx.fillStyle="#ff5555";ctx.font="bold 32px Arial";ctx.textAlign="center"; ctx.fillText("GAME OVER",180,265);ctx.fillStyle="white";ctx.font="18px Arial"; ctx.fillText("Score: "+score,180,300); }  function gameLoop(time){ if(!running)return; let dt=Math.min((time-lastTime)/1000,0.04);lastTime=time; if(keys.left)player.x-=260\*dt; if(keys.right)player.x+=260\*dt; player.x=Math.max(42,Math.min(272,player.x)); spawnTimer+=dt; if(spawnTimer>0.9){ spawnTimer=0; let lanes=[65,157,249],lane=lanes[Math.floor(Math.random()\*lanes.length)]; let colors=["#ff4444","#ffbb22","#bb66ff","#eeeeee"]; enemies.push({x\:lane,y:-90,w:46,h:76,color\:colors[Math.floor(Math.random()\*colors.length)]}); } enemies.forEach(car=>car.y+=speed\*dt); enemies=enemies.filter(car=>{ if(car.y>570){score++;scoreText.textContent="Score: "+score;speed=Math.min(430,230+score\*5);return false;} return true; }); for(let car of enemies){ if(player.x+player.w-7>car.x+7&&player.x+7\<car.x+car.w-7&&player.y+player.h-8>car.y+8&&player.y+8\<car.y+car.h-8){gameOver();return;} } draw();animationId=requestAnimationFrame(gameLoop); }  document.addEventListener("keydown",e=>{ if(["ArrowLeft","ArrowRight"," "].includes(e.key))e.preventDefault(); if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=true; if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=true; }); document.addEventListener("keyup",e=>{ if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")keys.left=false; if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")keys.right=false; }); function holdButton(id,direction){ const btn=document.getElementById(id); btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[direction]=true;}); ["pointerup","pointerleave","pointercancel"].forEach(event=>btn.addEventListener(event,()=>keys[direction]=false)); } holdButton("leftBtn","left");holdButton("rightBtn","right"); draw(); \</script>
+
+\</body> \</html>
